@@ -17,26 +17,23 @@ public class UserTests
         Assert.Null(nullUser.DisplayName);
     }
 
-    [Fact]
-    public void Empty_login_is_not_allowed()
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Required_fields_cannot_be_empty_or_whitespace(string value)
     {
-        var exception = Assert.Throws<DomainValidationException>(() =>
+        AssertFieldIsRejected(() => NewUser(login: value), "login");
+        AssertFieldIsRejected(() => NewUser(passwordHash: value), "passwordHash");
+        AssertFieldIsRejected(() => NewUser(email: value), "email");
+        AssertFieldIsRejected(() => NewUser(phone: value), "phone");
+        AssertFieldIsRejected(() => NewUser(firstName: value), "firstName");
+        AssertFieldIsRejected(() => NewUser(lastName: value), "lastName");
+
+        void AssertFieldIsRejected(Func<User> makeUser, string fieldName)
         {
-            NewUser(login: "");
-        });
-
-        Assert.Contains("login must not be empty", exception.Message);
-    }
-
-    [Fact]
-    public void First_name_from_whitespaces_is_not_allowed()
-    {
-        var exception = Assert.Throws<DomainValidationException>(() =>
-        {
-            NewUser(firstName: "   ");
-        });
-
-        Assert.Contains("firstName must not be empty", exception.Message);
+            var ex = Assert.Throws<DomainValidationException>(() => makeUser());
+            Assert.Contains(fieldName, ex.Message);
+        }
     }
 
     private static User NewUser(
