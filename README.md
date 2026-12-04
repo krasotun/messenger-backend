@@ -7,12 +7,12 @@
 ```text
 Messenger.Api (этап 0) ──────► Messenger.Infrastructure
         │                                │
-        └────────────► Messenger.Core ◄── Messenger.Core.Tests
+        └────────────► Messenger.Core ◄── Messenger.Tests
 ```
 
 - `Messenger.Core` — домен, сценарии и порты. Не знает про HTTP, EF Core, JSON и cookie.
 - `Messenger.Infrastructure` — адаптеры портов. Сейчас in-memory, на этапе 1 — EF Core + PostgreSQL.
-- `Messenger.Core.Tests` — xUnit-тесты домена и сценариев на in-memory адаптерах.
+- `Messenger.Tests` — xUnit-тесты домена и сценариев на in-memory адаптерах.
 
 Зависимости идут только к ядру: `Core` не ссылается ни на один проект.
 

@@ -4,6 +4,6 @@
     <Project Path="src/Messenger.Infrastructure/Messenger.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Messenger.Core.Tests/Messenger.Core.Tests.csproj" />
+    <Project Path="tests/Messenger.Tests/Messenger.Tests.csproj" />
   </Folder>
 </Solution>

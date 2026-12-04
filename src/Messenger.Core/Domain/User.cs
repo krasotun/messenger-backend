@@ -2,6 +2,7 @@ namespace Messenger.Core.Domain;
 
 public class User
 {
+    public int Id { get; private set; }
     public string Login { get; }
     public string FirstName { get; private set; }
     public string LastName { get; private set; }
@@ -48,5 +49,10 @@ public class User
         Phone = phone;
         PasswordHash = passwordHash;
         AvatarPath = avatarPath;
+    }
+
+    internal void AssignId(int id)
+    {
+        Id = id;
     }
 }
