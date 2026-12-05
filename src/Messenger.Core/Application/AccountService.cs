@@ -3,7 +3,38 @@ using Messenger.Core.Ports;
 
 namespace Messenger.Core.Application;
 
-public sealed class AccountService(IUserRepository repository)
+#pragma warning disable CS9113
+public sealed class AccountService(IUserRepository repository, IPasswordHasher hasher)
 {
     public User? FindByLogin(string login) => repository.FindByLogin(login);
+
+    public User SignUp(SignUpCommand command)
+    {
+        if (repository.FindByLogin(command.Login) is not null)
+        {
+            throw new ConflictException("Login already exists");
+        }
+
+        var passwordHash = hasher.Hash(command.Password);
+
+        var user = new User(
+            login: command.Login,
+            firstName: command.FirstName,
+            lastName: command.LastName,
+            displayName: command.DisplayName,
+            email: command.Email,
+            phone: command.Phone,
+            passwordHash: passwordHash,
+            avatarPath: null
+        );
+
+        repository.Add(user);
+
+        return user;
+    }
+
+    public User SignIn(SignInCommand command)
+    {
+        throw new NotImplementedException("Not implemented");
+    }
 }
