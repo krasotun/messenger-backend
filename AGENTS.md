@@ -1,5 +1,5 @@
 # messenger-backend
 
-Учебные файлы (/teach): `/Users/maratibragimov/develop/learning/cs-learning/Sandbox/`
+План и ТЗ — `docs/`. Учебные файлы (/teach) — `../Sandbox/`.
 
 Для учебных сессий читай `../Sandbox/AGENTS.md`.
