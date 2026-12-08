@@ -45,8 +45,25 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         return user;
     }
 
-    public User UpdateProfile(UpdateProfileCommand command)
+    public User? UpdateProfile(int userId, UpdateProfileCommand command)
     {
-        throw new NotImplementedException("UpdateProfile not implemented");
+        var user = repository.FindById(userId);
+        var userWithSameLogin = repository.FindByLogin(command.Login);
+
+        if (userWithSameLogin is not null && userWithSameLogin.Id != userId)
+        {
+            throw new ConflictException("Login already exists");
+        }
+
+        user?.UpdateProfile(
+            command.Login,
+            command.FirstName,
+            command.LastName,
+            command.DisplayName,
+            command.Email,
+            command.Phone
+        );
+
+        return user;
     }
 };

@@ -78,7 +78,7 @@ public class AccountServiceTests
     }
 
     [Fact]
-    public void Throws_error_on_incorrect_login()
+    public void Throws_error_on_incorrect_login_when_sign_in()
     {
         var signInCommand = CreateSignInCommand();
 
@@ -94,7 +94,7 @@ public class AccountServiceTests
     }
 
     [Fact]
-    public void Throws_error_on_incorrect_password()
+    public void Throws_error_on_incorrect_password_when_sign_in()
     {
         var user = TestUserFactory.Create();
 
@@ -112,6 +112,39 @@ public class AccountServiceTests
         Assert.Equal("Invalid login or password", incorrectPasswordEx.Message);
     }
 
+    [Fact]
+    public void Can_update_profile_with_valid_data()
+    {
+        var user = TestUserFactory.Create();
+        var updateProfileCommand = CreateUpdateProfileCommand();
+
+        _repository.Setup(repo => repo.FindById(user.Id)).Returns(user);
+
+        _accountService.UpdateProfile(user.Id, updateProfileCommand);
+
+        Assert.Equal("updated_firstName", user.FirstName);
+        Assert.Equal("updated_email", user.Email);
+        Assert.Equal("updated_new", user.Login);
+    }
+
+    [Fact]
+    public void Cannot_update_profile_if_new_login_exists()
+    {
+        var firstUser = TestUserFactory.Create(id: 1, login: "firstUser");
+        _repository.Setup(repo => repo.FindByLogin(firstUser.Login)).Returns(firstUser);
+
+        var secondUser = TestUserFactory.Create(id: 2, login: "secondUser");
+        _repository.Setup(repo => repo.FindById(secondUser.Id)).Returns(secondUser);
+
+        var updateProfileCommand = CreateUpdateProfileCommand(login: firstUser.Login);
+
+        var loginExistsEx = Assert.Throws<ConflictException>(() =>
+            _accountService.UpdateProfile(secondUser.Id, updateProfileCommand)
+        );
+
+        Assert.Equal("Login already exists", loginExistsEx.Message);
+    }
+
     private static SignUpCommand CreateSignUpCommand(
         string login = "new",
         string firstName = "firstName",
@@ -126,4 +159,13 @@ public class AccountServiceTests
         string login = "login",
         string password = "password"
     ) => new(login, password);
+
+    private static UpdateProfileCommand CreateUpdateProfileCommand(
+        string login = "updated_new",
+        string firstName = "updated_firstName",
+        string lastName = "updated_lastName",
+        string? displayName = null,
+        string email = "updated_email",
+        string phone = "79999999998"
+    ) => new(login, firstName, lastName, displayName, email, phone);
 }

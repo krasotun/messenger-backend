@@ -23,6 +23,18 @@ public class InMemoryUserRepositoryTests
     }
 
     [Fact]
+    public void Added_user_can_be_found_by_id()
+    {
+        var user = TestUserFactory.Create();
+
+        _repository.Add(user);
+
+        var foundUser = _repository.FindById(user.Id);
+
+        Assert.Same(user, foundUser);
+    }
+
+    [Fact]
     public void Cannot_add_user_if_login_already_exists()
     {
         var user = TestUserFactory.Create();
