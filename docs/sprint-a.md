@@ -2,7 +2,7 @@
 
 > Правила спринта — `Sandbox/AGENTS.md`, «Формат спринтов». План ядра — [messenger-core-plan.md](messenger-core-plan.md), раздел 6.
 > Код: этот репозиторий, ветка `sprint-a` от `main`.
-> Контракт: `swagger.json` в учебном воркспейсе; поведение — мок-бэкенд `~/develop/messenger/mock-backend/src/routes/user.ts`.
+> Контракт: [swagger.json](swagger.json); поведение — мок-бэкенд `~/develop/messenger/mock-backend/src/routes/user.ts`.
 
 ## Цель
 

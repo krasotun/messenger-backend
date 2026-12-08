@@ -40,6 +40,7 @@ make check            # CSharpier + сборка + тесты
 
 - [`docs/messenger-core-plan.md`](docs/messenger-core-plan.md) — план ядра: этапы, спринты A–D, правила спринта, тесты, чтение.
 - [`docs/sprint-a.md`](docs/sprint-a.md) — ТЗ текущего спринта A (аккаунты).
+- [`docs/swagger.json`](docs/swagger.json) — контракт API, с которым сверяются ядро и API.
 
 Учебные материалы (уроки, записи, миссия) остаются в воркспейсе `cs-learning/Sandbox`.
 
