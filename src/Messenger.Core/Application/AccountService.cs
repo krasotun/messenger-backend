@@ -35,6 +35,18 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
 
     public User SignIn(SignInCommand command)
     {
-        throw new NotImplementedException("Not implemented");
+        var user = FindByLogin(command.Login);
+
+        if (user is null || !hasher.Verify(command.Password, user.PasswordHash))
+        {
+            throw new AuthenticationFailedException("Invalid login or password");
+        }
+
+        return user;
     }
-}
+
+    public User UpdateProfile(UpdateProfileCommand command)
+    {
+        throw new NotImplementedException("UpdateProfile not implemented");
+    }
+};

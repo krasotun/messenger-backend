@@ -1,4 +1,5 @@
 using JetBrains.Annotations;
+using Messenger.Core.Domain;
 using Messenger.Infrastructure.InMemory;
 
 namespace Messenger.Tests.InMemory;
@@ -19,6 +20,18 @@ public class InMemoryUserRepositoryTests
         var foundUser = _repository.FindByLogin(user.Login);
 
         Assert.Same(user, foundUser);
+    }
+
+    [Fact]
+    public void Cannot_add_user_if_login_already_exists()
+    {
+        var user = TestUserFactory.Create();
+
+        _repository.Add(user);
+
+        var loginExistsEx = Assert.Throws<ConflictException>(() => _repository.Add(user));
+
+        Assert.Equal("Login already exists", loginExistsEx.Message);
     }
 
     [Fact]

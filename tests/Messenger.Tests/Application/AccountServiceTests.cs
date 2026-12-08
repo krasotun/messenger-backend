@@ -22,6 +22,7 @@ public class AccountServiceTests
     public void User_is_found_by_login_through_service()
     {
         var user = TestUserFactory.Create();
+
         _repository.Setup(repository => repository.FindByLogin("login")).Returns(user);
         var foundUser = _accountService.FindByLogin("login");
 
@@ -62,6 +63,55 @@ public class AccountServiceTests
         _repository.Verify(repository => repository.Add(It.IsAny<User>()), Times.Never);
     }
 
+    [Fact]
+    public void Returns_user_when_login_and_password_are_correct()
+    {
+        var user = TestUserFactory.Create();
+        var signInCommand = CreateSignInCommand();
+
+        _repository.Setup(repository => repository.FindByLogin(signInCommand.Login)).Returns(user);
+        _hasher
+            .Setup(hasher => hasher.Verify(signInCommand.Password, user.PasswordHash))
+            .Returns(true);
+
+        Assert.Same(user, _accountService.SignIn(signInCommand));
+    }
+
+    [Fact]
+    public void Throws_error_on_incorrect_login()
+    {
+        var signInCommand = CreateSignInCommand();
+
+        _repository
+            .Setup(repository => repository.FindByLogin(signInCommand.Login))
+            .Returns((User?)null);
+
+        var incorrectLoginEx = Assert.Throws<AuthenticationFailedException>(() =>
+            _accountService.SignIn(signInCommand)
+        );
+
+        Assert.Equal("Invalid login or password", incorrectLoginEx.Message);
+    }
+
+    [Fact]
+    public void Throws_error_on_incorrect_password()
+    {
+        var user = TestUserFactory.Create();
+
+        var signInCommand = CreateSignInCommand();
+
+        _repository.Setup(repository => repository.FindByLogin(signInCommand.Login)).Returns(user);
+        _hasher
+            .Setup(hasher => hasher.Verify(signInCommand.Password, user.PasswordHash))
+            .Returns(false);
+
+        var incorrectPasswordEx = Assert.Throws<AuthenticationFailedException>(() =>
+            _accountService.SignIn(signInCommand)
+        );
+
+        Assert.Equal("Invalid login or password", incorrectPasswordEx.Message);
+    }
+
     private static SignUpCommand CreateSignUpCommand(
         string login = "new",
         string firstName = "firstName",
@@ -71,4 +121,9 @@ public class AccountServiceTests
         string phone = "79999999999",
         string password = "secret"
     ) => new(login, firstName, lastName, displayName, email, phone, password);
+
+    private static SignInCommand CreateSignInCommand(
+        string login = "login",
+        string password = "password"
+    ) => new(login, password);
 }
