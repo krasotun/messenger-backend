@@ -1,8 +1,10 @@
+using Messenger.Core.Domain;
+
 namespace Messenger.Core.Ports;
 
 public interface IPasswordHasher
 {
-    public string Hash(string password);
+    public PasswordHash Hash(string password);
 
-    public bool Verify(string password, string passwordHash);
+    public bool Verify(string password, PasswordHash passwordHash);
 }

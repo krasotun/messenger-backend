@@ -17,14 +17,14 @@ public static class TestUserFactory
     )
     {
         var user = new User(
-            login,
-            firstName,
-            lastName,
-            displayName,
-            email,
-            phone,
-            passwordHash,
-            avatarPath
+            new Login(login),
+            new FirstName(firstName),
+            new LastName(lastName),
+            displayName is null ? null : new DisplayName(displayName),
+            new Email(email),
+            new Phone(phone),
+            new PasswordHash(passwordHash),
+            avatarPath is null ? null : new AvatarPath(avatarPath)
         );
         user.AssignId(id);
         return user;

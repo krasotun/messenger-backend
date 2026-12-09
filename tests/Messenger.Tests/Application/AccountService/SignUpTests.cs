@@ -22,7 +22,7 @@ public class SignUpTests
     [Fact]
     public void New_user_is_stored_with_hashed_password()
     {
-        _hasher.Setup(hasher => hasher.Hash("secret")).Returns("hash");
+        _hasher.Setup(hasher => hasher.Hash("secret")).Returns(new PasswordHash("hash"));
 
         var addedUsers = new List<User>();
 
@@ -34,8 +34,9 @@ public class SignUpTests
 
         var added = Assert.Single(addedUsers);
 
-        Assert.Equal("new", added.Login);
-        Assert.Equal("hash", added.PasswordHash);
+        Assert.Equal("new", added.Login.Value);
+        Assert.Equal("hash", added.PasswordHash.Value);
+        Assert.Null(added.AvatarPath);
     }
 
     [Fact]
