@@ -20,7 +20,7 @@ public static class TestUserFactory
             new Login(login),
             new FirstName(firstName),
             new LastName(lastName),
-            displayName is not null ? new DisplayName(displayName) : null,
+            displayName is null ? null : new DisplayName(displayName),
             new Email(email),
             new Phone(phone),
             new PasswordHash(passwordHash),
