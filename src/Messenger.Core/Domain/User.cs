@@ -23,7 +23,7 @@ public class User
         string? avatarPath
     )
     {
-        ValidateProfileFields(login, firstName, lastName, displayName, email, phone);
+        ValidateProfileFields(login, firstName, lastName, email, phone);
 
         ValidatePasswordHashField(passwordHash);
 
@@ -51,7 +51,7 @@ public class User
         string phone
     )
     {
-        ValidateProfileFields(login, firstName, lastName, displayName, email, phone);
+        ValidateProfileFields(login, firstName, lastName, email, phone);
         Login = login;
         FirstName = firstName;
         LastName = lastName;
@@ -76,7 +76,6 @@ public class User
         string login,
         string firstName,
         string lastName,
-        string? displayName,
         string email,
         string phone
     )

@@ -146,10 +146,28 @@ public class AccountServiceTests
     }
 
     [Fact]
+    public void Cannot_update_profile_if_user_not_exists()
+    {
+        var user = TestUserFactory.Create();
+
+        _repository.Setup(repo => repo.FindById(user.Id)).Returns(() => null);
+
+        var updateProfileCommand = CreateUpdateProfileCommand(login: user.Login);
+
+        var loginExistsEx = Assert.Throws<AuthenticationFailedException>(() =>
+            _accountService.UpdateProfile(user.Id, updateProfileCommand)
+        );
+
+        Assert.Equal("User not found", loginExistsEx.Message);
+    }
+
+    [Fact]
     public void Should_update_password_with_correct_old_password_and_not_empty_new_password()
     {
         var user = TestUserFactory.Create();
         var changePasswordCommand = CreateChangePasswordCommand();
+
+        _repository.Setup(repo => repo.FindById(user.Id)).Returns(() => user);
 
         _hasher
             .Setup(hasher => hasher.Verify(changePasswordCommand.OldPassword, user.PasswordHash))
@@ -158,7 +176,7 @@ public class AccountServiceTests
             .Setup(hasher => hasher.Hash(changePasswordCommand.NewPassword))
             .Returns("changedHash");
 
-        _accountService.ChangePassword(user, changePasswordCommand);
+        _accountService.ChangePassword(user.Id, changePasswordCommand);
 
         Assert.Equal("changedHash", user.PasswordHash);
     }
@@ -169,16 +187,50 @@ public class AccountServiceTests
         var user = TestUserFactory.Create();
         var changePasswordCommand = CreateChangePasswordCommand();
 
+        _repository.Setup(repo => repo.FindById(user.Id)).Returns(() => user);
         _hasher
             .Setup(hasher => hasher.Verify(changePasswordCommand.OldPassword, user.PasswordHash))
             .Returns(false);
 
         var wrongPasswordEx = Assert.Throws<AuthenticationFailedException>(() =>
         {
-            _accountService.ChangePassword(user, changePasswordCommand);
+            _accountService.ChangePassword(user.Id, changePasswordCommand);
         });
 
         Assert.Equal("Password is incorrect", wrongPasswordEx.Message);
+    }
+
+    [Fact]
+    public void Should_not_update_password_with_empty_new_password()
+    {
+        var user = TestUserFactory.Create();
+        var changePasswordCommand = CreateChangePasswordCommand(newPassword: "");
+
+        _repository.Setup(repo => repo.FindById(user.Id)).Returns(() => user);
+        _hasher.Setup(hasher => hasher.Hash("")).Returns("emptyHash");
+
+        var wrongPasswordEx = Assert.Throws<DomainValidationException>(() =>
+        {
+            _accountService.ChangePassword(user.Id, changePasswordCommand);
+        });
+
+        Assert.Equal("New password is empty", wrongPasswordEx.Message);
+    }
+
+    [Fact]
+    public void Cannot_update_password_if_user_not_exists()
+    {
+        var user = TestUserFactory.Create();
+
+        _repository.Setup(repo => repo.FindById(user.Id)).Returns(() => null);
+
+        var changePasswordCommand = CreateChangePasswordCommand();
+
+        var userExistsEx = Assert.Throws<AuthenticationFailedException>(() =>
+            _accountService.ChangePassword(user.Id, changePasswordCommand)
+        );
+
+        Assert.Equal("User not found", userExistsEx.Message);
     }
 
     private static SignUpCommand CreateSignUpCommand(

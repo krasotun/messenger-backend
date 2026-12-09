@@ -42,9 +42,11 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         return user;
     }
 
-    public User? UpdateProfile(int userId, UpdateProfileCommand command)
+    public User UpdateProfile(int userId, UpdateProfileCommand command)
     {
-        var user = repository.FindById(userId);
+        var user = repository.FindById(userId)
+            ?? throw new AuthenticationFailedException("User not found");
+
         var userWithSameLogin = repository.FindByLogin(command.Login);
 
         if (userWithSameLogin is not null && userWithSameLogin.Id != userId)
@@ -52,7 +54,7 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
             throw new ConflictException("Login already exists");
         }
 
-        user?.UpdateProfile(
+        user.UpdateProfile(
             command.Login,
             command.FirstName,
             command.LastName,
@@ -64,8 +66,16 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         return user;
     }
 
-    public void ChangePassword(User user, ChangePasswordCommand command)
+    public void ChangePassword(int userId, ChangePasswordCommand command)
     {
+        var user = repository.FindById(userId)
+            ?? throw new AuthenticationFailedException("User not found");
+
+        if (string.IsNullOrEmpty(command.NewPassword))
+        {
+            throw new DomainValidationException("New password is empty");
+        }
+
         if (!hasher.Verify(command.OldPassword, user.PasswordHash))
         {
             throw new AuthenticationFailedException("Password is incorrect");
@@ -73,4 +83,4 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
 
         user.UpdatePasswordHash(hasher.Hash(command.NewPassword));
     }
-};
+}
