@@ -32,7 +32,8 @@ make check            # CSharpier + сборка + тесты
 - Идентификаторы — `int`: in-memory выдаёт последовательные, PostgreSQL — identity.
 - Порты и адаптеры: ядро объявляет интерфейсы, `Infrastructure` их реализует. In-memory репозитории — настоящие адаптеры, а не моки.
 - Пароли — только через `IPasswordHasher`; реальный PBKDF2 появится на этапе 0/1.
-- Без value objects, ролей, `unread_count`, `last_message` и транзакций — до появления реальной потребности.
+- Value objects для восьми полей пользователя (`Login`, `Email`, `FirstName`, `LastName`, `Phone`, `PasswordHash`, `DisplayName?`, `AvatarPath?`) с общим базовым `StringValueObject`; валидация формата — на границе API.
+- Без ролей, `unread_count`, `last_message` и транзакций — до появления реальной потребности.
 
 ## Документы
 

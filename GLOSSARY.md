@@ -17,6 +17,13 @@ _Avoid_: Username, Nick
 Необязательное имя, которое пользователь показывает другим вместо имени и фамилии.
 _Avoid_: Nickname, Alias
 
+**Value object**:
+Неизменяемый тип без идентичности, равный другому по значению, а не по ссылке;
+несёт своё правило в конструкторе (у нас — непустота в `NonBlankStringValueObject`).
+Поля `User` — value objects: `Login`, `Email`, `FirstName`, `LastName`, `Phone`,
+`PasswordHash`, `DisplayName?`, `AvatarPath?`.
+_Avoid_: DTO, Record (как сущность)
+
 **Chat**:
 Группа пользователей, обменивающихся сообщениями, с названием и создателем.
 _Avoid_: Room, Conversation, Channel
