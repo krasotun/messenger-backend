@@ -71,14 +71,14 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         var user = repository.FindById(userId)
             ?? throw new AuthenticationFailedException("User not found");
 
-        if (string.IsNullOrEmpty(command.NewPassword))
-        {
-            throw new DomainValidationException("New password is empty");
-        }
-
         if (!hasher.Verify(command.OldPassword, user.PasswordHash))
         {
             throw new AuthenticationFailedException("Password is incorrect");
+        }
+
+        if (string.IsNullOrWhiteSpace(command.NewPassword))
+        {
+            throw new DomainValidationException("New password is empty");
         }
 
         user.UpdatePasswordHash(hasher.Hash(command.NewPassword));

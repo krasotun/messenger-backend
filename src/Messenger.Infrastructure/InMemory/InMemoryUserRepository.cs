@@ -23,5 +23,5 @@ public sealed class InMemoryUserRepository : IUserRepository
     public User? FindByLogin(string login) =>
         _users.Values.FirstOrDefault(user => user.Login == login);
 
-    public User? FindById(int id) => _users.Values.FirstOrDefault(user => user.Id == id);
+    public User? FindById(int id) => _users.GetValueOrDefault(id);
 }
