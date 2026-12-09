@@ -73,7 +73,6 @@ public class ChangePasswordTests
             .Returns(true);
 
         _repository.Setup(repo => repo.FindById(user.Id)).Returns(() => user);
-        _hasher.Setup(hasher => hasher.Hash("")).Returns("emptyHash");
 
         var wrongPasswordEx = Assert.Throws<DomainValidationException>(() =>
         {
