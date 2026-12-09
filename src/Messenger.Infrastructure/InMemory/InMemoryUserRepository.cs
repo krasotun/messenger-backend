@@ -10,7 +10,7 @@ public sealed class InMemoryUserRepository : IUserRepository
 
     public void Add(User user)
     {
-        if (FindByLogin(user.Login) is not null)
+        if (FindByLogin(user.Login.Value) is not null)
         {
             throw new ConflictException("Login already exists");
         }
@@ -21,7 +21,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     }
 
     public User? FindByLogin(string login) =>
-        _users.Values.FirstOrDefault(user => user.Login == login);
+        _users.Values.FirstOrDefault(user => user.Login.Value == login);
 
     public User? FindById(int id) => _users.GetValueOrDefault(id);
 }

@@ -17,7 +17,7 @@ public class InMemoryUserRepositoryTests
 
         _repository.Add(user);
 
-        var foundUser = _repository.FindByLogin(user.Login);
+        var foundUser = _repository.FindByLogin(user.Login.Value);
 
         Assert.Same(user, foundUser);
     }
@@ -41,7 +41,7 @@ public class InMemoryUserRepositoryTests
 
         _repository.Add(user);
 
-        var userWithSameLogin = TestUserFactory.Create(id: 2, login: user.Login);
+        var userWithSameLogin = TestUserFactory.Create(id: 2, login: user.Login.Value);
 
         var loginExistsEx = Assert.Throws<ConflictException>(() =>
             _repository.Add(userWithSameLogin)

@@ -3,7 +3,7 @@ namespace Messenger.Core.Domain;
 public class User
 {
     public int Id { get; private set; }
-    public string Login { get; private set; }
+    public Login Login { get; private set; }
     public string FirstName { get; private set; }
     public string LastName { get; private set; }
     public string? DisplayName { get; private set; }
@@ -13,7 +13,7 @@ public class User
     public string? AvatarPath { get; private set; }
 
     public User(
-        string login,
+        Login login,
         string firstName,
         string lastName,
         string? displayName,
@@ -23,7 +23,7 @@ public class User
         string? avatarPath
     )
     {
-        ValidateProfileFields(login, firstName, lastName, email, phone);
+        ValidateProfileFields(firstName, lastName, email, phone);
 
         ValidatePasswordHashField(passwordHash);
 
@@ -43,7 +43,7 @@ public class User
     }
 
     internal void UpdateProfile(
-        string login,
+        Login login,
         string firstName,
         string lastName,
         string? displayName,
@@ -51,7 +51,8 @@ public class User
         string phone
     )
     {
-        ValidateProfileFields(login, firstName, lastName, email, phone);
+        ValidateProfileFields(firstName, lastName, email, phone);
+
         Login = login;
         FirstName = firstName;
         LastName = lastName;
@@ -73,16 +74,12 @@ public class User
     }
 
     private static void ValidateProfileFields(
-        string login,
         string firstName,
         string lastName,
         string email,
         string phone
     )
     {
-        if (string.IsNullOrWhiteSpace(login))
-            throw new DomainValidationException($"{nameof(login)} must not be empty");
-
         if (string.IsNullOrWhiteSpace(firstName))
             throw new DomainValidationException($"{nameof(firstName)} must not be empty");
 

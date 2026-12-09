@@ -34,7 +34,7 @@ public class SignUpTests
 
         var added = Assert.Single(addedUsers);
 
-        Assert.Equal("new", added.Login);
+        Assert.Equal("new", added.Login.Value);
         Assert.Equal("hash", added.PasswordHash);
     }
 

@@ -11,7 +11,7 @@ public class UserTests
     {
         var user = TestUserFactory.Create();
 
-        Assert.Equal("login", user.Login);
+        Assert.Equal("login", user.Login.Value);
         Assert.Equal("firstName", user.FirstName);
 
         var nullUser = TestUserFactory.Create(displayName: null);

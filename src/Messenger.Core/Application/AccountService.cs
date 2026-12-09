@@ -15,7 +15,7 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         }
 
         var user = new User(
-            login: command.Login,
+            login: new Login(command.Login),
             firstName: command.FirstName,
             lastName: command.LastName,
             displayName: command.DisplayName,
@@ -55,7 +55,7 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         }
 
         user.UpdateProfile(
-            command.Login,
+            new Login(command.Login),
             command.FirstName,
             command.LastName,
             command.DisplayName,
