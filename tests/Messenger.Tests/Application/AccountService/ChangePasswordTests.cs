@@ -43,6 +43,7 @@ public class ChangePasswordTests
     public void Should_not_update_password_with_incorrect_old_password()
     {
         var user = TestUserFactory.Create();
+        var currentPasswordHash = user.PasswordHash;
         var changePasswordCommand = CreateChangePasswordCommand();
 
         _repository.Setup(repo => repo.FindById(user.Id)).Returns(() => user);
@@ -56,6 +57,7 @@ public class ChangePasswordTests
         });
 
         Assert.Equal("Password is incorrect", wrongPasswordEx.Message);
+        Assert.Equal(currentPasswordHash, user.PasswordHash);
     }
 
     [Fact]

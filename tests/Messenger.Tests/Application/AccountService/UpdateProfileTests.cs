@@ -40,6 +40,26 @@ public class UpdateProfileTests
     }
 
     [Fact]
+    public void Should_update_profile_with_same_login()
+    {
+        var user = TestUserFactory.Create();
+        var updateProfileCommand = CreateUpdateProfileCommand(login: user.Login);
+
+        _repository.Setup(repo => repo.FindById(user.Id)).Returns(user);
+
+        var result = _accountService.UpdateProfile(user.Id, updateProfileCommand);
+
+        Assert.Equal("login", user.Login);
+        Assert.Equal("updated_firstName", user.FirstName);
+        Assert.Equal("updated_lastName", user.LastName);
+        Assert.Equal("updated_displayName", user.DisplayName);
+        Assert.Equal("updated_email", user.Email);
+        Assert.Equal("updated_phone", user.Phone);
+
+        Assert.Same(user, result);
+    }
+
+    [Fact]
     public void Cannot_update_profile_if_new_login_exists()
     {
         var firstUser = TestUserFactory.Create(id: 1, login: "firstUser");

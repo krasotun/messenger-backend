@@ -41,7 +41,11 @@ public class InMemoryUserRepositoryTests
 
         _repository.Add(user);
 
-        var loginExistsEx = Assert.Throws<ConflictException>(() => _repository.Add(user));
+        var userWithSameLogin = TestUserFactory.Create(id: 2, login: user.Login);
+
+        var loginExistsEx = Assert.Throws<ConflictException>(() =>
+            _repository.Add(userWithSameLogin)
+        );
 
         Assert.Equal("Login already exists", loginExistsEx.Message);
     }
