@@ -4,7 +4,7 @@ public class User
 {
     public int Id { get; private set; }
     public Login Login { get; private set; }
-    public string FirstName { get; private set; }
+    public FirstName FirstName { get; private set; }
     public string LastName { get; private set; }
     public string? DisplayName { get; private set; }
     public string Email { get; private set; }
@@ -14,7 +14,7 @@ public class User
 
     public User(
         Login login,
-        string firstName,
+        FirstName firstName,
         string lastName,
         string? displayName,
         string email,
@@ -23,7 +23,7 @@ public class User
         string? avatarPath
     )
     {
-        ValidateProfileFields(firstName, lastName, email, phone);
+        ValidateProfileFields(lastName, email, phone);
 
         ValidatePasswordHashField(passwordHash);
 
@@ -44,14 +44,14 @@ public class User
 
     internal void UpdateProfile(
         Login login,
-        string firstName,
+        FirstName firstName,
         string lastName,
         string? displayName,
         string email,
         string phone
     )
     {
-        ValidateProfileFields(firstName, lastName, email, phone);
+        ValidateProfileFields(lastName, email, phone);
 
         Login = login;
         FirstName = firstName;
@@ -73,16 +73,8 @@ public class User
             throw new DomainValidationException($"{nameof(passwordHash)} must not be empty");
     }
 
-    private static void ValidateProfileFields(
-        string firstName,
-        string lastName,
-        string email,
-        string phone
-    )
+    private static void ValidateProfileFields(string lastName, string email, string phone)
     {
-        if (string.IsNullOrWhiteSpace(firstName))
-            throw new DomainValidationException($"{nameof(firstName)} must not be empty");
-
         if (string.IsNullOrWhiteSpace(lastName))
             throw new DomainValidationException($"{nameof(lastName)} must not be empty");
 

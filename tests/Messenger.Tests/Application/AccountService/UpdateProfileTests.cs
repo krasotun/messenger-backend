@@ -30,7 +30,7 @@ public class UpdateProfileTests
         var result = _accountService.UpdateProfile(user.Id, updateProfileCommand);
 
         Assert.Equal("updated_new", user.Login.Value);
-        Assert.Equal("updated_firstName", user.FirstName);
+        Assert.Equal("updated_firstName", user.FirstName.Value);
         Assert.Equal("updated_lastName", user.LastName);
         Assert.Equal("updated_displayName", user.DisplayName);
         Assert.Equal("updated_email", user.Email);
@@ -50,7 +50,7 @@ public class UpdateProfileTests
         var result = _accountService.UpdateProfile(user.Id, updateProfileCommand);
 
         Assert.Equal("login", user.Login.Value);
-        Assert.Equal("updated_firstName", user.FirstName);
+        Assert.Equal("updated_firstName", user.FirstName.Value);
         Assert.Equal("updated_lastName", user.LastName);
         Assert.Equal("updated_displayName", user.DisplayName);
         Assert.Equal("updated_email", user.Email);

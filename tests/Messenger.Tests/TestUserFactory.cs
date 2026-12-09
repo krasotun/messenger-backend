@@ -18,7 +18,7 @@ public static class TestUserFactory
     {
         var user = new User(
             new Login(login),
-            firstName,
+            new FirstName(firstName),
             lastName,
             displayName,
             email,
