@@ -113,7 +113,7 @@ public class AccountServiceTests
     }
 
     [Fact]
-    public void Can_update_profile_with_valid_data()
+    public void Should_update_profile_with_valid_data()
     {
         var user = TestUserFactory.Create();
         var updateProfileCommand = CreateUpdateProfileCommand();
@@ -145,6 +145,42 @@ public class AccountServiceTests
         Assert.Equal("Login already exists", loginExistsEx.Message);
     }
 
+    [Fact]
+    public void Should_update_password_with_correct_old_password_and_not_empty_new_password()
+    {
+        var user = TestUserFactory.Create();
+        var changePasswordCommand = CreateChangePasswordCommand();
+
+        _hasher
+            .Setup(hasher => hasher.Verify(changePasswordCommand.OldPassword, user.PasswordHash))
+            .Returns(true);
+        _hasher
+            .Setup(hasher => hasher.Hash(changePasswordCommand.NewPassword))
+            .Returns("changedHash");
+
+        _accountService.ChangePassword(user, changePasswordCommand);
+
+        Assert.Equal("changedHash", user.PasswordHash);
+    }
+
+    [Fact]
+    public void Should_not_update_password_with_incorrect_old_password()
+    {
+        var user = TestUserFactory.Create();
+        var changePasswordCommand = CreateChangePasswordCommand();
+
+        _hasher
+            .Setup(hasher => hasher.Verify(changePasswordCommand.OldPassword, user.PasswordHash))
+            .Returns(false);
+
+        var wrongPasswordEx = Assert.Throws<AuthenticationFailedException>(() =>
+        {
+            _accountService.ChangePassword(user, changePasswordCommand);
+        });
+
+        Assert.Equal("Password is incorrect", wrongPasswordEx.Message);
+    }
+
     private static SignUpCommand CreateSignUpCommand(
         string login = "new",
         string firstName = "firstName",
@@ -168,4 +204,9 @@ public class AccountServiceTests
         string email = "updated_email",
         string phone = "79999999998"
     ) => new(login, firstName, lastName, displayName, email, phone);
+
+    private static ChangePasswordCommand CreateChangePasswordCommand(
+        string oldPassword = "oldPassword",
+        string newPassword = "newPassword"
+    ) => new(oldPassword, newPassword);
 }

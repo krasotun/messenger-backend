@@ -60,6 +60,12 @@ public class User
         Phone = phone;
     }
 
+    internal void UpdatePasswordHash(string passwordHash)
+    {
+        ValidatePasswordHashField(passwordHash);
+        PasswordHash = passwordHash;
+    }
+
     private static void ValidatePasswordHashField(string passwordHash)
     {
         if (string.IsNullOrWhiteSpace(passwordHash))

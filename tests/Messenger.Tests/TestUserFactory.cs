@@ -16,7 +16,16 @@ public static class TestUserFactory
         string? avatarPath = "img/avatar.png"
     )
     {
-        var user = new User(login, firstName, lastName, displayName, email, phone, passwordHash, avatarPath);
+        var user = new User(
+            login,
+            firstName,
+            lastName,
+            displayName,
+            email,
+            phone,
+            passwordHash,
+            avatarPath
+        );
         user.AssignId(id);
         return user;
     }

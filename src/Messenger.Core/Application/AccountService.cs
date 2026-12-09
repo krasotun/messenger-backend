@@ -3,7 +3,6 @@ using Messenger.Core.Ports;
 
 namespace Messenger.Core.Application;
 
-#pragma warning disable CS9113
 public sealed class AccountService(IUserRepository repository, IPasswordHasher hasher)
 {
     public User? FindByLogin(string login) => repository.FindByLogin(login);
@@ -15,8 +14,6 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
             throw new ConflictException("Login already exists");
         }
 
-        var passwordHash = hasher.Hash(command.Password);
-
         var user = new User(
             login: command.Login,
             firstName: command.FirstName,
@@ -24,7 +21,7 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
             displayName: command.DisplayName,
             email: command.Email,
             phone: command.Phone,
-            passwordHash: passwordHash,
+            passwordHash: hasher.Hash(command.Password),
             avatarPath: null
         );
 
@@ -65,5 +62,15 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         );
 
         return user;
+    }
+
+    public void ChangePassword(User user, ChangePasswordCommand command)
+    {
+        if (!hasher.Verify(command.OldPassword, user.PasswordHash))
+        {
+            throw new AuthenticationFailedException("Password is incorrect");
+        }
+
+        user.UpdatePasswordHash(hasher.Hash(command.NewPassword));
     }
 };
