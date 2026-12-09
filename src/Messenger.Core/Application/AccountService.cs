@@ -3,7 +3,6 @@ using Messenger.Core.Ports;
 
 namespace Messenger.Core.Application;
 
-#pragma warning disable CS9113
 public sealed class AccountService(IUserRepository repository, IPasswordHasher hasher)
 {
     public User? FindByLogin(string login) => repository.FindByLogin(login);
@@ -15,8 +14,6 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
             throw new ConflictException("Login already exists");
         }
 
-        var passwordHash = hasher.Hash(command.Password);
-
         var user = new User(
             login: command.Login,
             firstName: command.FirstName,
@@ -24,7 +21,7 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
             displayName: command.DisplayName,
             email: command.Email,
             phone: command.Phone,
-            passwordHash: passwordHash,
+            passwordHash: hasher.Hash(command.Password),
             avatarPath: null
         );
 
@@ -35,6 +32,55 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
 
     public User SignIn(SignInCommand command)
     {
-        throw new NotImplementedException("Not implemented");
+        var user = FindByLogin(command.Login);
+
+        if (user is null || !hasher.Verify(command.Password, user.PasswordHash))
+        {
+            throw new AuthenticationFailedException("Invalid login or password");
+        }
+
+        return user;
+    }
+
+    public User UpdateProfile(int userId, UpdateProfileCommand command)
+    {
+        var user = repository.FindById(userId)
+            ?? throw new AuthenticationFailedException("User not found");
+
+        var userWithSameLogin = repository.FindByLogin(command.Login);
+
+        if (userWithSameLogin is not null && userWithSameLogin.Id != userId)
+        {
+            throw new ConflictException("Login already exists");
+        }
+
+        user.UpdateProfile(
+            command.Login,
+            command.FirstName,
+            command.LastName,
+            command.DisplayName,
+            command.Email,
+            command.Phone
+        );
+
+        return user;
+    }
+
+    public void ChangePassword(int userId, ChangePasswordCommand command)
+    {
+        var user = repository.FindById(userId)
+            ?? throw new AuthenticationFailedException("User not found");
+
+        if (!hasher.Verify(command.OldPassword, user.PasswordHash))
+        {
+            throw new AuthenticationFailedException("Password is incorrect");
+        }
+
+        if (string.IsNullOrWhiteSpace(command.NewPassword))
+        {
+            throw new DomainValidationException("New password is empty");
+        }
+
+        user.UpdatePasswordHash(hasher.Hash(command.NewPassword));
     }
 }

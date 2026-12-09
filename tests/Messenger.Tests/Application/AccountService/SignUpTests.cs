@@ -3,29 +3,20 @@ using Messenger.Core.Application;
 using Messenger.Core.Domain;
 using Messenger.Core.Ports;
 using Moq;
+using static Messenger.Tests.Application.AccountCommands;
 
 namespace Messenger.Tests.Application;
 
 [TestSubject(typeof(AccountService))]
-public class AccountServiceTests
+public class SignUpTests
 {
     private readonly Mock<IUserRepository> _repository = new();
     private readonly Mock<IPasswordHasher> _hasher = new();
     private readonly AccountService _accountService;
 
-    public AccountServiceTests()
+    public SignUpTests()
     {
         _accountService = new AccountService(_repository.Object, _hasher.Object);
-    }
-
-    [Fact]
-    public void User_is_found_by_login_through_service()
-    {
-        var user = TestUserFactory.Create();
-        _repository.Setup(repository => repository.FindByLogin("login")).Returns(user);
-        var foundUser = _accountService.FindByLogin("login");
-
-        Assert.Same(user, foundUser);
     }
 
     [Fact]
@@ -50,25 +41,14 @@ public class AccountServiceTests
     [Fact]
     public void Taken_login_is_rejected_on_registration()
     {
-        _hasher.Setup(hasher => hasher.Hash("secret")).Returns("hash");
-
         var user = TestUserFactory.Create();
         _repository.Setup(repository => repository.FindByLogin("login")).Returns(user);
 
-        Assert.Throws<ConflictException>(() =>
+        var loginExistsEx = Assert.Throws<ConflictException>(() =>
             _accountService.SignUp(CreateSignUpCommand(login: "login"))
         );
 
         _repository.Verify(repository => repository.Add(It.IsAny<User>()), Times.Never);
+        Assert.Equal("Login already exists", loginExistsEx.Message);
     }
-
-    private static SignUpCommand CreateSignUpCommand(
-        string login = "new",
-        string firstName = "firstName",
-        string lastName = "lastName",
-        string? displayName = null,
-        string email = "email",
-        string phone = "79999999999",
-        string password = "secret"
-    ) => new(login, firstName, lastName, displayName, email, phone, password);
 }
