@@ -17,10 +17,10 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         var user = new User(
             login: new Login(command.Login),
             firstName: new FirstName(command.FirstName),
-            lastName: command.LastName,
-            displayName: command.DisplayName,
-            email: command.Email,
-            phone: command.Phone,
+            lastName: new LastName(command.LastName),
+            command.DisplayName is not null ? new DisplayName(command.DisplayName) : null,
+            email: new Email(command.Email),
+            phone: new Phone(command.Phone),
             passwordHash: hasher.Hash(command.Password),
             avatarPath: null
         );
@@ -57,10 +57,10 @@ public sealed class AccountService(IUserRepository repository, IPasswordHasher h
         user.UpdateProfile(
             new Login(command.Login),
             new FirstName(command.FirstName),
-            command.LastName,
-            command.DisplayName,
-            command.Email,
-            command.Phone
+            new LastName(command.LastName),
+            command.DisplayName is not null ? new DisplayName(command.DisplayName) : null,
+            new Email(command.Email),
+            new Phone(command.Phone)
         );
 
         return user;

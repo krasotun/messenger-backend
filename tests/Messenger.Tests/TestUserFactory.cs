@@ -19,12 +19,12 @@ public static class TestUserFactory
         var user = new User(
             new Login(login),
             new FirstName(firstName),
-            lastName,
-            displayName,
-            email,
-            phone,
-            passwordHash,
-            avatarPath
+            new LastName(lastName),
+            displayName is not null ? new DisplayName(displayName) : null,
+            new Email(email),
+            new Phone(phone),
+            new PasswordHash(passwordHash),
+            avatarPath is null ? null : new AvatarPath(avatarPath)
         );
         user.AssignId(id);
         return user;

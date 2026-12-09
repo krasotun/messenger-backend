@@ -32,11 +32,11 @@ public class ChangePasswordTests
             .Returns(true);
         _hasher
             .Setup(hasher => hasher.Hash(changePasswordCommand.NewPassword))
-            .Returns("changedHash");
+            .Returns(new PasswordHash("changedHash"));
 
         _accountService.ChangePassword(user.Id, changePasswordCommand);
 
-        Assert.Equal("changedHash", user.PasswordHash);
+        Assert.Equal("changedHash", user.PasswordHash.Value);
     }
 
     [Fact]
