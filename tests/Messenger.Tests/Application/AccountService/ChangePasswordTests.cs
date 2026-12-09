@@ -60,11 +60,13 @@ public class ChangePasswordTests
         Assert.Equal(currentPasswordHash, user.PasswordHash);
     }
 
-    [Fact]
-    public void Should_not_update_password_with_empty_new_password()
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Should_not_update_password_with_empty_new_password(string value)
     {
         var user = TestUserFactory.Create();
-        var changePasswordCommand = CreateChangePasswordCommand(newPassword: "");
+        var changePasswordCommand = CreateChangePasswordCommand(newPassword: value);
 
         _hasher
             .Setup(hasher => hasher.Verify(changePasswordCommand.OldPassword, user.PasswordHash))
