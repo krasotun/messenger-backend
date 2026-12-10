@@ -44,8 +44,5 @@ public class User(
         Phone = phone;
     }
 
-    internal void UpdatePasswordHash(PasswordHash passwordHash)
-    {
-        PasswordHash = passwordHash;
-    }
+    internal void UpdatePasswordHash(PasswordHash passwordHash) => PasswordHash = passwordHash;
 }

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Messenger.Api/Messenger.Api.csproj" />
     <Project Path="src/Messenger.Core/Messenger.Core.csproj" />
     <Project Path="src/Messenger.Infrastructure/Messenger.Infrastructure.csproj" />
   </Folder>
